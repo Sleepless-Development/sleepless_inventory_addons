@@ -20,11 +20,13 @@ client_scripts {
 }
 
 files {
+	'shared/inventory.lua',
 	'**/config.lua',
 	'**/imports/*.lua'
 }
 
 dependencies {
 	'ox_lib',
+	-- satisfied by ox_inventory, or by sleepless_inventory because it provides ox_inventory
 	'ox_inventory',
 }

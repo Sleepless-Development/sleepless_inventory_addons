@@ -1,5 +1,6 @@
 local currentCarryObject = nil
-local CARRY_DATA = require 'itemCarry.config';
+local CARRY_DATA = require 'itemCarry.config'
+local Inventory = require 'shared.inventory'
 
 local function onLoad()
     LocalPlayer.state:set('carryItem', nil, true)
@@ -95,7 +96,7 @@ AddStateBagChangeHandler("carryItem", nil, function(bagName, key, carryItem, _un
 end)
 
 
-AddEventHandler('ox_inventory:itemCount', function(itemName, totalCount)
+AddEventHandler(Inventory.itemCount, function(itemName, totalCount)
     local itemData = CARRY_DATA[itemName];
     if not itemData then return end
     local myCarryItem = LocalPlayer.state.carryItem

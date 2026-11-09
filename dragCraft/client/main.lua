@@ -1,9 +1,10 @@
 local RECIPES = require 'dragCraft.config'
+local Inventory = require 'shared.inventory'
 
 RegisterNetEvent('dragCraft:Craft', function(duration, index)
     local recipe = RECIPES[index]
 
-    TriggerServerEvent('ox_inventory:closeInventory')
+    TriggerServerEvent(Inventory.closeInventory)
 
     ---@type boolean | nil
     local continue

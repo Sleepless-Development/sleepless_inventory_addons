@@ -1,6 +1,7 @@
 local CBackItem = require 'backItems.imports.backitem'
 local Utils = require 'backItems.imports.utils'
-local ox_items = exports.ox_inventory:Items()
+local Inventory = require 'shared.inventory'
+local items = Inventory.exports:Items()
 
 --- @class CBackWeapon : CBackItem
 --- @field new fun(self: self, serverId: number, itemData: ItemData
@@ -60,7 +61,7 @@ function BackWeapon:checkVarMod()
     if not components then return end
 
     for i = 1, #components do
-        local component = ox_items[components[i]]
+        local component = items[components[i]]
 
         if component.type == 'skin' or component.type == 'upgrade' then
             local weaponComp = component.client.component
@@ -84,7 +85,7 @@ function BackWeapon:getComponents()
     self:checkVarMod()
 
     for i = 1, #components do
-        local weaponComp = ox_items[components[i]]
+        local weaponComp = items[components[i]]
         for j = 1, #weaponComp.client.component do
             local weaponComponent = weaponComp.client.component[j]
             if DoesWeaponTakeWeaponComponent(hash, weaponComponent) and self.varMod ~= weaponComponent then

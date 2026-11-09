@@ -1,6 +1,8 @@
 # sleepless_inventory_addons
 
-Addon Modules for ox_inventory to enhance the utility
+Addon modules for ox_inventory and sleepless_inventory.
+
+Uses ox_inventory when that resource is running. When sleepless_inventory is started, the modules call it directly. sleepless_inventory provides ox_inventory, so the dependency is satisfied by either inventory. Do not start both.
 
 ![](https://img.shields.io/github/downloads/Sleepless-Development/sleepless_inventory_addons/total?logo=github)
 ![](https://img.shields.io/github/downloads/Sleepless-Development/sleepless_inventory_addons/latest/total?logo=github)

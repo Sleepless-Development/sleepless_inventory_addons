@@ -1,5 +1,6 @@
 local Utils = require 'backItems.imports.utils'
 local Config = require 'backItems.config'
+local Inventory = require 'shared.inventory'
 local PlayerState = LocalPlayer.state
 
 InvCache = {}
@@ -21,7 +22,7 @@ local function shouldUpdate(slot, change)
     return update
 end
 
-AddEventHandler('ox_inventory:updateInventory', function(changes)
+AddEventHandler(Inventory.updateInventory, function(changes)
     if not changes then return end
 
     local needsUpdate = false
@@ -59,7 +60,7 @@ local function flashlightLoop()
     end
 end
 
-AddEventHandler('ox_inventory:currentWeapon', function(weapon)
+AddEventHandler(Inventory.currentWeapon, function(weapon)
     CurrentWeapon = weapon
     UpdateBackItems()
 
@@ -83,8 +84,8 @@ end)
 
 local function load()
     Wait(3000)
-    InvCache = exports.ox_inventory:GetPlayerItems()
-    CurrentWeapon = exports.ox_inventory:getCurrentWeapon()
+    InvCache = Inventory.exports:GetPlayerItems()
+    CurrentWeapon = Inventory.exports:getCurrentWeapon()
     RefreshBackItems()
 end
 

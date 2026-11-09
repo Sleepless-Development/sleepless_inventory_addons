@@ -18,7 +18,8 @@
 ---@field duration number ms the client is expected to take
 ---@field expiresAt number GetGameTimer() when this craft attempt expires
 
-local ox_inventory = exports.ox_inventory
+local Inventory = require 'shared.inventory'
+local inventory = Inventory.exports
 local RECIPES = require 'dragCraft.config'
 
 ---@type table<number, CraftQueueEntry>
@@ -27,7 +28,7 @@ local CraftQueue = {}
 local CRAFT_GRACE_MS = 5000
 local CRAFT_EARLY_TOLERANCE_MS = 250
 
-local craftHook = ox_inventory:registerHook('swapItems', function(data)
+local craftHook = inventory:registerHook('swapItems', function(data)
     local fromSlot = data.fromSlot
     local toSlot = data.toSlot
 
@@ -131,16 +132,16 @@ end, {})
 ---@param source number player server id
 ---@param craftItem CraftItem
 local function updateItemDurability(source, craftItem)
-    local item = ox_inventory:GetSlot(source, craftItem.slot)
+    local item = inventory:GetSlot(source, craftItem.slot)
     if not item then return end
 
     local durability = item.metadata?.durability or 100
     durability = durability - (100 * craftItem.amount)
 
     if durability <= 0 then
-        ox_inventory:RemoveItem(source, craftItem.name, 1, nil, item.slot)
+        inventory:RemoveItem(source, craftItem.name, 1, nil, item.slot)
     else
-        ox_inventory:SetDurability(source, item.slot, durability)
+        inventory:SetDurability(source, item.slot, durability)
     end
 end
 
@@ -152,7 +153,7 @@ local function processCraftItem(source, craftItem)
     if craftItem.amount > 0 and craftItem.amount < 1 then
         updateItemDurability(source, craftItem)
     else
-        ox_inventory:RemoveItem(source, craftItem.name, craftItem.amount, nil, craftItem.slot)
+        inventory:RemoveItem(source, craftItem.name, craftItem.amount, nil, craftItem.slot)
     end
 end
 
@@ -160,7 +161,7 @@ end
 ---@param craftItem CraftItem
 ---@return boolean
 local function slotStillValid(source, craftItem)
-    local slot = ox_inventory:GetSlot(source, craftItem.slot)
+    local slot = inventory:GetSlot(source, craftItem.slot)
     if not slot or slot.name ~= craftItem.name then return false end
     if craftItem.amount >= 1 and (slot.count or 0) < craftItem.amount then return false end
     return true
@@ -190,7 +191,7 @@ RegisterNetEvent('dragCraft:success', function(success)
 
     for i = 1, #queuedCraft.result do
         local resultData = queuedCraft.result[i]
-        ox_inventory:AddItem(source, resultData.name, resultData.amount, resultData.metadata)
+        inventory:AddItem(source, resultData.name, resultData.amount, resultData.metadata)
     end
 
     if recipe.server?.after then
