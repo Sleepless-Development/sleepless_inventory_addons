@@ -1,5 +1,6 @@
 local config = {
     ['box'] = {
+        walkOnly = true,
         blockVehicle = true,
         anim = {
             dict = 'anim@heists@box_carry@',

@@ -1,6 +1,7 @@
 local Utils = require 'backItems.imports.utils'
 local Config = require 'backItems.config'
 local Inventory = require 'shared.inventory'
+local setReplicatedPlayerState = require 'backItems.imports.playerState'
 local PlayerState = LocalPlayer.state
 
 InvCache = {}
@@ -10,7 +11,7 @@ function UpdateBackItems()
     local formattedData = Utils.formatCachedInventory(InvCache)
 
     if not lib.table.matches(formattedData, PlayerState.backItems) then
-        PlayerState:set('backItems', formattedData, true)
+        setReplicatedPlayerState('backItems', formattedData)
     end
 end
 
@@ -54,7 +55,7 @@ local function flashlightLoop()
         local currentState = IsFlashLightOn(cache.ped)
         if state ~= currentState then
             state = currentState
-            PlayerState:set('flashlightState', state, true)
+            setReplicatedPlayerState('flashlightState', state)
         end
         Wait(100)
     end
@@ -78,7 +79,7 @@ lib.onCache('vehicle', function(vehicle)
         return
     end
 
-    PlayerState:set('hideAllBackItems', toggle, true)
+    setReplicatedPlayerState('hideAllBackItems', toggle)
     UpdateBackItems()
 end)
 

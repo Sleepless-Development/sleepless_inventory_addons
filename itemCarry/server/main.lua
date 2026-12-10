@@ -68,7 +68,7 @@ local function dropRejectedCarryItem(success, payload)
 
     inventory:CustomDrop(item.label, {
         { item.name, payload.count, payload.metadata }
-    }, GetEntityCoords(ped), 1, nil, nil, carryData.prop.model)
+    }, GetEntityCoords(ped), 1, false, false, carryData.prop.model)
 end
 
 local createCarryItemHook = inventory:registerHook('createItem', rejectIfAlreadyCarrying, {
@@ -78,6 +78,47 @@ local createCarryItemHook = inventory:registerHook('createItem', rejectIfAlready
 AddEventHandler(createCarryItemHook, dropRejectedCarryItem)
 
 inventory:registerHook('swapItems', function(payload)
+    if payload.toInventory == 'newdrop' and payload.fromInventory == payload.source then
+        local item = payload.fromSlot
+        local carryData = type(item) == 'table' and CARRY_ITEMS[item.name]
+
+        if type(carryData) == 'table' and type(carryData.prop) == 'table' and carryData.prop.model then
+            if Inventory.name == 'sleepless_inventory' then
+                return { model = carryData.prop.model }
+            end
+
+            local count = payload.count
+
+            if type(count) ~= 'number' or count < 1 then return false end
+
+            local coords = payload.coords
+
+            if not coords then
+                local ped = GetPlayerPed(payload.source)
+
+                if ped == 0 then return end
+
+                coords = GetEntityCoords(ped)
+            end
+
+            local removed = inventory:RemoveItem(payload.source, item.name, count, item.metadata)
+
+            if not removed then return end
+
+            local instance = payload.instance
+
+            if type(instance) ~= 'number' and type(instance) ~= 'string' then
+                instance = false
+            end
+
+            inventory:CustomDrop(item.label or item.name, {
+                { item.name, count, item.metadata }
+            }, coords, 1, false, instance, carryData.prop.model)
+
+            return false
+        end
+    end
+
     if payload.toInventory ~= payload.fromInventory then
         local isCarryItem = false
 
@@ -112,17 +153,21 @@ end, {})
 
 local function findCarryItem(source)
     local playerState = Player(source).state
-    playerState:set("carryItem", nil, true)
-
     local playerItems = inventory:GetInventoryItems(source)
 
-    if not playerItems then return end
-
-    for _, itemData in pairs(playerItems) do
-        if itemData and CARRY_ITEMS[itemData.name] then
-            playerState:set("carryItem", itemData.name, true)
-            return
+    if playerItems then
+        for _, itemData in pairs(playerItems) do
+            if itemData and CARRY_ITEMS[itemData.name] then
+                if playerState.carryItem ~= itemData.name then
+                    playerState:set('carryItem', itemData.name, true)
+                end
+                return
+            end
         end
+    end
+
+    if playerState.carryItem and CARRY_ITEMS[playerState.carryItem] then
+        playerState:set('carryItem', nil, true)
     end
 end
 
@@ -134,8 +179,27 @@ CreateThread(function()
 end)
 
 
-RegisterNetEvent("carryItem:updateCarryItem", function(item, amount)
-    local plyState = Player(source).state
+RegisterNetEvent('carryItem:server:requestedRefresh', function()
+    if GetInvokingResource() then return end
+    findCarryItem(source)
+end)
 
-    plyState:set("carryItem", (amount > 0 and item) or nil, true)
+RegisterNetEvent('carryItem:updateCarryItem', function(item, amount)
+    if GetInvokingResource() then return end
+    if type(item) ~= 'string' or not CARRY_ITEMS[item] then return end
+    if type(amount) ~= 'number' then return end
+
+    local plyState = Player(source).state
+    local count = inventory:GetItemCount(source, item) or 0
+
+    if count > 0 then
+        if not plyState.carryItem then
+            plyState:set('carryItem', item, true)
+        end
+        return
+    end
+
+    if amount <= 0 and plyState.carryItem == item then
+        findCarryItem(source)
+    end
 end)

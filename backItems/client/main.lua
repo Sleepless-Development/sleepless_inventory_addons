@@ -1,6 +1,7 @@
 local CBackItem = require 'backItems.imports.backitem'
 local CBackWeapon = require 'backItems.imports.weapon'
 local Utils = require 'backItems.imports.utils'
+local setReplicatedPlayerState = require 'backItems.imports.playerState'
 local PlayerState = LocalPlayer.state
 
 SetFlashLightKeepOnWhileMoving(true)
@@ -48,7 +49,7 @@ function RefreshBackItems()
         Players[cache.serverId] = {}
     end
     if PlayerState.backItems and next(PlayerState.backItems) then
-        PlayerState:set('backItems', false, true)
+        setReplicatedPlayerState('backItems', false)
 
         UpdateBackItems()
     end
@@ -64,9 +65,9 @@ end)
 
 RegisterNetEvent('txcl:setPlayerMode', function(mode)
     if mode == "noclip" then
-        PlayerState:set("hideAllBackItems", true, true)
+        setReplicatedPlayerState('hideAllBackItems', true)
     elseif mode == "none" then
-        PlayerState:set("hideAllBackItems", false, true)
+        setReplicatedPlayerState('hideAllBackItems', false)
     end
 
     RefreshBackItems()

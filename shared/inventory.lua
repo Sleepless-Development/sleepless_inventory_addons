@@ -10,6 +10,10 @@ local inventoryExports = exports[resourceName]
 
 assert(inventoryExports, ('[%s] No inventory exports for %s'):format(GetCurrentResourceName(), resourceName))
 
+if IsDuplicityVersion() then
+    lib.print.info(('Using %s'):format(resourceName))
+end
+
 return {
     name = resourceName,
     exports = inventoryExports,
